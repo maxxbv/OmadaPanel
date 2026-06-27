@@ -1,18 +1,15 @@
 #include <Arduino.h>
 #include "display/display.h"
-#include "core/PageManager.h"
+#include "core/ScreenManager.h"
 
-void setup()
-{
+void setup() {
     Serial.begin(115200);
 
     Display.begin();
-
-    PageManager.begin();
-    PageManager.draw();
+    ScreenManager.begin();
 }
 
-void loop()
-{
-    delay(1000);
+void loop() {
+    ScreenManager.update();
+    delay(20);
 }

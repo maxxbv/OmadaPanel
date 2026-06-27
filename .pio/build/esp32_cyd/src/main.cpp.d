@@ -171,9 +171,9 @@
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../common.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../esp32/common.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../esp32/../../misc/DataWrapper.hpp \
- c:\users\maxxb\downloads\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\utility\pgmspace.h \
- c:\users\maxxb\downloads\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\utility\result.hpp \
- c:\users\maxxb\downloads\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\internal\memory.h \
+ d:\maxxbv\documents\projects\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\utility\pgmspace.h \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../esp32/../../../utility/result.hpp \
+ d:\maxxbv\documents\projects\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\internal\memory.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/i2s_reg.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/libraries/SPI/src/SPI.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-spi.h \
@@ -195,9 +195,9 @@
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/Panel_FrameBufferBase.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/Panel_Device.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/../Panel.hpp \
- c:\users\maxxb\downloads\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\internal\alloca.h \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/../../internal/alloca.h \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/../misc/colortype.hpp \
- c:\users\maxxb\downloads\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\utility\pgmspace.h \
+ d:\maxxbv\documents\projects\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\utility\pgmspace.h \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/../misc/pixelcopy.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/../misc/range.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/lgfx_filesystem_support.hpp \
@@ -261,4 +261,4 @@
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_TT21xxx.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_XPT2046.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_RA8875.hpp \
- src/core/PageManager.h
+ src/core/ScreenManager.h

@@ -1,36 +1,7 @@
 .pio/build/esp32_cyd/src/display/display.cpp.o: src/display/display.cpp \
- src/display/display.h .pio/libdeps/esp32_cyd/LovyanGFX/src/LovyanGFX.hpp \
- .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1_init.hpp \
- .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/gitTagVersion.h \
- .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/device.hpp \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/dio_qspi/include/sdkconfig.h \
- .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/Light_PWM.hpp \
- .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../Light.hpp \
- .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/Bus_SPI.hpp \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_rom/include/esp32/rom/lldesc.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/driver/include/driver/spi_common_internal.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/esp_intr_alloc.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_err.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_compiler.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/driver/include/driver/spi_common.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/include/soc/lldesc.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_rom/include/esp32/rom/lldesc.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/include/soc/spi_periph.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/soc.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_assert.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_bit_defs.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/periph_defs.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/soc_caps.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/soc_pins.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/gpio_pins.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/spi_pins.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/sdio_slave_pins.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/sdmmc_pins.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/spi_reg.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/spi_struct.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/gpio_sig_map.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/hal/include/hal/spi_types.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_attr.h \
+ src/display/display.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/Arduino.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp_arduino_version.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/freertos/include/freertos/FreeRTOS.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/freertos/include/esp_additions/freertos/FreeRTOSConfig.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_compiler.h \
@@ -63,11 +34,18 @@
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/soc/cpu.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/esp_cpu.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/hal/include/hal/cpu_hal.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_err.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_compiler.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/soc_caps.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/hal/include/hal/cpu_types.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/hal/esp32/include/hal/cpu_ll.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_attr.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/xtensa/esp32/include/xtensa/config/extreg.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_bit_defs.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/soc/compare_set.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/include/soc/soc_memory_types.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/soc.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_assert.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_system/include/esp_private/crosscore_int.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_timer/include/esp_timer.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/newlib/platform_include/esp_newlib.h \
@@ -83,24 +61,6 @@
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/xtensa/include/xtensa/xtensa_context.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/freertos/port/xtensa/include/freertos/portmacro_deprecated.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/freertos/include/freertos/mpu_wrappers.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_pm/include/esp_pm.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_pm/include/esp32/pm.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/include/soc/rtc_periph.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/include/soc/rtc_io_periph.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc_io_channel.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc_io_reg.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc_io_struct.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc_cntl_reg.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc_cntl_struct.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/sens_struct.h \
- .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../Bus.hpp \
- .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../misc/enum.hpp \
- .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../common.hpp \
- .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../esp32/common.hpp \
- .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../esp32/../../misc/DataWrapper.hpp \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/Arduino.h \
- C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp_arduino_version.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/freertos/include/freertos/task.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/freertos/include/freertos/list.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/freertos/include/esp_additions/freertos/task_snapshot.h \
@@ -115,6 +75,7 @@
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/io_mux_reg.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/gpio_struct.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/gpio_reg.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/gpio_sig_map.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/freertos/include/freertos/queue.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/freertos/include/freertos/event_groups.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/freertos/include/freertos/timers.h \
@@ -129,6 +90,7 @@
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-touch.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-dac.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/driver/include/driver/gpio.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/esp_intr_alloc.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_common/include/esp_types.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_rom/include/esp32/rom/gpio.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-adc.h \
@@ -172,9 +134,47 @@
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/soc/esp32/spiram.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/io_pin_remap.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/Arduino.h \
- c:\users\maxxb\downloads\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\utility\pgmspace.h \
- c:\users\maxxb\downloads\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\utility\result.hpp \
- c:\users\maxxb\downloads\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\internal\memory.h \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/LovyanGFX.hpp \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1_init.hpp \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/gitTagVersion.h \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/device.hpp \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/Light_PWM.hpp \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../Light.hpp \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/Bus_SPI.hpp \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_rom/include/esp32/rom/lldesc.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/driver/include/driver/spi_common_internal.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/driver/include/driver/spi_common.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/include/soc/lldesc.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_rom/include/esp32/rom/lldesc.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/include/soc/spi_periph.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/periph_defs.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/soc_pins.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/gpio_pins.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/spi_pins.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/sdio_slave_pins.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/sdmmc_pins.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/spi_reg.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/spi_struct.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/hal/include/hal/spi_types.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_pm/include/esp_pm.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_pm/include/esp32/pm.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/include/soc/rtc_periph.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/include/soc/rtc_io_periph.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc_io_channel.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc_io_reg.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc_io_struct.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc_cntl_reg.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/rtc_cntl_struct.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/sens_struct.h \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../Bus.hpp \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../misc/enum.hpp \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../common.hpp \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../esp32/common.hpp \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../esp32/../../misc/DataWrapper.hpp \
+ d:\maxxbv\documents\projects\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\utility\pgmspace.h \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../esp32/../../../utility/result.hpp \
+ d:\maxxbv\documents\projects\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\internal\memory.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/soc/esp32/include/soc/i2s_reg.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/libraries/SPI/src/SPI.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-spi.h \
@@ -196,9 +196,9 @@
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/Panel_FrameBufferBase.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/Panel_Device.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/../Panel.hpp \
- c:\users\maxxb\downloads\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\internal\alloca.h \
+ .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/../../internal/alloca.h \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/../misc/colortype.hpp \
- c:\users\maxxb\downloads\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\utility\pgmspace.h \
+ d:\maxxbv\documents\projects\omadapanel\.pio\libdeps\esp32_cyd\lovyangfx\src\lgfx\utility\pgmspace.h \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/../misc/pixelcopy.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/platforms/esp32/../../panel/../misc/range.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/lgfx_filesystem_support.hpp \
