@@ -1,4 +1,5 @@
 #include "display.h"
+#include "Theme.h"
 #include "../config.h"
 
 class LGFX : public lgfx::LGFX_Device {
@@ -25,7 +26,7 @@ public:
         pcfg.pin_rst = -1;
         pcfg.panel_width = 240;
         pcfg.panel_height = 320;
-        pcfg.invert = true;
+        pcfg.invert = false;
         _panel.config(pcfg);
 
         auto tcfg = _touch.config();
@@ -49,13 +50,6 @@ public:
 
 static LGFX lcd;
 
-static const uint16_t BG = 0x18E3;
-static const uint16_t CARD = 0x2126;
-static const uint16_t GREEN = 0x3666;
-static const uint16_t WHITE = 0xFFFF;
-static const uint16_t GRAY = 0x9CF3;
-static const uint16_t BORDER = 0x31A8;
-
 void DisplayClass::begin() {
     pinMode(TFT_BL, OUTPUT);
     digitalWrite(TFT_BL, HIGH);
@@ -66,30 +60,31 @@ void DisplayClass::begin() {
 }
 
 void DisplayClass::clear() {
-    lcd.fillScreen(BG);
+    lcd.fillScreen(Theme::Background);
 }
 
 void DisplayClass::header(const char* title, const char* subtitle) {
     clear();
 
     lcd.setTextSize(3);
-    lcd.setTextColor(GREEN, BG);
+    lcd.setTextColor(Theme::Primary, Theme::Background);
     lcd.setCursor(14, 14);
     lcd.print(title);
 
     lcd.setTextSize(2);
-    lcd.setTextColor(WHITE, BG);
+    lcd.setTextColor(Theme::Text);
     lcd.setCursor(14, 44);
     lcd.print(subtitle);
 
-    lcd.drawFastHLine(14, 70, 292, GREEN);
+    lcd.drawFastHLine(14, 70, 292, Theme::Primary);
 }
 
 void DisplayClass::footer(const char* screenName, int page, int total) {
-    lcd.drawFastHLine(14, 210, 292, BORDER);
+    lcd.drawFastHLine(14, 210, 292, Theme::Divider);
 
     lcd.setTextSize(1);
-    lcd.setTextColor(GRAY, BG);
+    lcd.setTextColor(Theme::SubText, Theme::Background);
+
     lcd.setCursor(18, 220);
     lcd.print(screenName);
 
@@ -105,9 +100,11 @@ void DisplayClass::footer(const char* screenName, int page, int total) {
 
 void DisplayClass::centerTitle(const char* title) {
     lcd.setTextSize(3);
-    lcd.setTextColor(WHITE, BG);
+    lcd.setTextColor(Theme::Text);
+
     int x = (320 - (strlen(title) * 18)) / 2;
     if (x < 0) x = 0;
+
     lcd.setCursor(x, 120);
     lcd.print(title);
 }
@@ -115,13 +112,26 @@ void DisplayClass::centerTitle(const char* title) {
 void DisplayClass::textRow(int y, const char* label, const char* value) {
     lcd.setTextSize(2);
 
-    lcd.setTextColor(GRAY, BG);
+    lcd.setTextColor(Theme::SubText, Theme::Background);
     lcd.setCursor(24, y);
     lcd.print(label);
 
-    lcd.setTextColor(WHITE, BG);
+    lcd.setTextColor(Theme::Text);
     lcd.setCursor(145, y);
     lcd.print(value);
+}
+
+void DisplayClass::statusRow(int y, const char* label, bool ok) {
+    lcd.setTextSize(2);
+
+    lcd.setTextColor(Theme::Text);
+    lcd.setCursor(24, y);
+    lcd.print(label);
+
+    uint16_t dotColor = ok ? Theme::Success : Theme::Error;
+
+    lcd.fillCircle(285, y + 8, 7, dotColor);
+    lcd.drawCircle(285, y + 8, 8, Theme::SubText);
 }
 
 bool DisplayClass::touched() {

@@ -262,4 +262,4 @@
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_TT21xxx.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_XPT2046.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_RA8875.hpp \
- src/display/../config.h
+ src/display/Theme.h src/display/../config.h

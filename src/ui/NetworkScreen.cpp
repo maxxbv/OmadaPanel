@@ -1,13 +1,14 @@
 #include "NetworkScreen.h"
 #include "../display/display.h"
+#include "../network/NetworkMonitor.h"
 
 void NetworkScreen_draw() {
     Display.header("NETWORK", "Local Status");
 
-    Display.textRow(92,  "IP",      "192.168.30.10");
-    Display.textRow(122, "Gateway", "192.168.30.1");
-    Display.textRow(152, "RSSI",    "-72 dBm");
-    Display.textRow(182, "MAC",     "B4:BF:E9");
+    Display.textRow(92,  "IP",      NetworkMonitor.ip().c_str());
+    Display.textRow(122, "Gateway", NetworkMonitor.gateway().c_str());
+    Display.textRow(152, "RSSI",    NetworkMonitor.rssi().c_str());
+    Display.textRow(182, "MAC",     NetworkMonitor.mac().substring(0, 8).c_str());
 
     Display.footer("NETWORK", 2, 4);
 }

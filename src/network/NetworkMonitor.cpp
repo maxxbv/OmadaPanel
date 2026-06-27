@@ -1,0 +1,68 @@
+#include "NetworkMonitor.h"
+#include "../config.h"
+
+NetworkMonitorClass NetworkMonitor;
+
+void NetworkMonitorClass::begin() {
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(WIFI_SSID, WIFI_PASS);
+}
+
+void NetworkMonitorClass::update() {
+    if (millis() - _lastCheck < 10000) return;
+    _lastCheck = millis();
+
+    if (!wifiOnline()) {
+        _gatewayOnline = false;
+        _internetOnline = false;
+        _controllerOnline = false;
+        return;
+    }
+
+    _gatewayOnline = checkTcp("192.168.30.1", 80);
+    _internetOnline = checkTcp("1.1.1.1", 80);
+    _controllerOnline = checkTcp(OMADA_CONTROLLER_IP, OMADA_CONTROLLER_PORT);
+}
+
+bool NetworkMonitorClass::checkTcp(const char* host, uint16_t port) {
+    WiFiClient client;
+    client.setTimeout(2);
+    bool ok = client.connect(host, port);
+    client.stop();
+    return ok;
+}
+
+bool NetworkMonitorClass::wifiOnline() {
+    return WiFi.status() == WL_CONNECTED;
+}
+
+bool NetworkMonitorClass::gatewayOnline() {
+    return _gatewayOnline;
+}
+
+bool NetworkMonitorClass::internetOnline() {
+    return _internetOnline;
+}
+
+bool NetworkMonitorClass::controllerOnline() {
+    return _controllerOnline;
+}
+
+String NetworkMonitorClass::ip() {
+    if (!wifiOnline()) return "-";
+    return WiFi.localIP().toString();
+}
+
+String NetworkMonitorClass::mac() {
+    return WiFi.macAddress();
+}
+
+String NetworkMonitorClass::rssi() {
+    if (!wifiOnline()) return "-";
+    return String(WiFi.RSSI()) + " dBm";
+}
+
+String NetworkMonitorClass::gateway() {
+    if (!wifiOnline()) return "-";
+    return WiFi.gatewayIP().toString();
+}
