@@ -31,7 +31,16 @@ void ScreenManagerClass::draw() {
 }
 
 void ScreenManagerClass::update() {
+    static unsigned long lastRefresh = 0;
+
     if (Display.touched()) {
         next();
+        lastRefresh = millis();
+        return;
+    }
+
+    if (millis() - lastRefresh > 5000) {
+        lastRefresh = millis();
+        draw();
     }
 }

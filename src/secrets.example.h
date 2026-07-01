@@ -1,0 +1,4 @@
+#pragma once
+
+#define OMADA_CLIENT_ID "YOUR_CLIENT_ID"
+#define OMADA_CLIENT_SECRET "YOUR_CLIENT_SECRET"

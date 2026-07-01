@@ -1,0 +1,14 @@
+# PlatformIO
+.pio/
+
+# VSCode
+.vscode/
+
+# Arquivos de configuração local
+src/secrets.h
+
+# Logs
+*.log
+
+# Arquivos temporários
+*.tmp
