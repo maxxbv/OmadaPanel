@@ -1,14 +1,20 @@
 # PlatformIO
 .pio/
+.pioenvs/
+.piolibdeps/
 
-# VSCode
+# IDE
 .vscode/
+.idea/
 
-# Arquivos de configuração local
+# Build outputs
+*.bin
+*.elf
+*.map
+
+# Local secrets
 src/secrets.h
 
-# Logs
+# Temp/logs
 *.log
-
-# Arquivos temporários
 *.tmp
