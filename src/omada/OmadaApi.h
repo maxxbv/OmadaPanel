@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include "OmadaModels.h"
 
 class OmadaApiClass {
 public:
@@ -22,6 +23,11 @@ public:
     int clientWireless() const;
     int clientWired() const;
     int clientGuests() const;
+
+    const GatewayInfo& gateway() const;
+    const SwitchInfo& networkSwitch() const;
+    const APInfo& ap(int index) const;
+    const ClientStats& clients() const;
 
 private:
     bool login();
@@ -46,6 +52,11 @@ private:
     int clientsWireless = 0;
     int clientsWired = 0;
     int clientsGuests = 0;
+
+    GatewayInfo gatewayInfo;
+    SwitchInfo switchInfo;
+    APInfo apList[8];
+    ClientStats clientStats;
 };
 
 extern OmadaApiClass OmadaApi;
