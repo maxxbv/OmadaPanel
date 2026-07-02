@@ -263,5 +263,6 @@
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_TT21xxx.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_XPT2046.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_RA8875.hpp \
- src/core/../ui/HomeScreen.h src/core/../ui/NetworkScreen.h \
- src/core/../ui/SystemScreen.h src/core/../ui/AboutScreen.h
+ src/core/../ui/HomeScreen.h src/core/../ui/ClientsScreen.h \
+ src/core/../ui/NetworkScreen.h src/core/../ui/SystemScreen.h \
+ src/core/../ui/AboutScreen.h

@@ -10,5 +10,5 @@ void SystemScreen_draw() {
     Display.textRow(152, "Touch",   "XPT2046");
     Display.textRow(182, "Version", FW_VERSION);
 
-    Display.footer("SYSTEM", 3, 4);
+    Display.footer("SYSTEM", 4, 5);
 }

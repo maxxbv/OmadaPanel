@@ -28,5 +28,5 @@ void HomeScreen_draw()
         "API",
         OmadaApi.isAuthenticated());
 
-    Display.footer("HOME", 1, 4);
+    Display.footer("HOME", 1, 5);
 }

@@ -9,5 +9,5 @@ void AboutScreen_draw() {
     Display.textRow(152, "Author",  "maxxbv");
     Display.textRow(182, "Touch",   "Next screen");
 
-    Display.footer("ABOUT", 4, 4);
+    Display.footer("ABOUT", 5, 5);
 }

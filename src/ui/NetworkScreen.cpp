@@ -10,5 +10,5 @@ void NetworkScreen_draw() {
     Display.textRow(152, "RSSI",    NetworkMonitor.rssi().c_str());
     Display.textRow(182, "MAC",     NetworkMonitor.mac().substring(0, 8).c_str());
 
-    Display.footer("NETWORK", 2, 4);
+    Display.footer("NETWORK", 3, 5);
 }

@@ -1,6 +1,7 @@
 #include "ScreenManager.h"
 #include "../display/display.h"
 #include "../ui/HomeScreen.h"
+#include "../ui/ClientsScreen.h"
 #include "../ui/NetworkScreen.h"
 #include "../ui/SystemScreen.h"
 #include "../ui/AboutScreen.h"
@@ -23,9 +24,10 @@ void ScreenManagerClass::next() {
 void ScreenManagerClass::draw() {
     switch (currentScreen) {
         case 0: HomeScreen_draw(); break;
-        case 1: NetworkScreen_draw(); break;
-        case 2: SystemScreen_draw(); break;
-        case 3: AboutScreen_draw(); break;
+        case 1: ClientsScreen_draw(); break;
+        case 2: NetworkScreen_draw(); break;
+        case 3: SystemScreen_draw(); break;
+        case 4: AboutScreen_draw(); break;
         default: HomeScreen_draw(); break;
     }
 }

@@ -8,6 +8,70 @@
 
 OmadaApiClass OmadaApi;
 
+namespace
+{
+    String jsonString(JsonObject obj, const char* key)
+    {
+        if (obj[key].isNull()) return "";
+        return obj[key].as<String>();
+    }
+
+    int jsonInt(JsonObject obj, const char* key)
+    {
+        return obj[key] | 0;
+    }
+
+    String firstString(JsonObject obj, const char* first, const char* second)
+    {
+        String value = jsonString(obj, first);
+        if (value.length() > 0) return value;
+        return jsonString(obj, second);
+    }
+
+    int firstInt(JsonObject obj, const char* first, const char* second)
+    {
+        if (!obj[first].isNull()) return obj[first] | 0;
+        return obj[second] | 0;
+    }
+
+    void populateDeviceInfo(JsonObject dev, GatewayInfo& info)
+    {
+        info.online = (jsonInt(dev, "status") == 1);
+        info.name = jsonString(dev, "name");
+        info.model = jsonString(dev, "model");
+        info.ip = firstString(dev, "ip", "ipAddress");
+        info.uptime = jsonString(dev, "uptime");
+        info.firmware = firstString(dev, "firmware", "firmwareVersion");
+        info.cpu = firstInt(dev, "cpu", "cpuUtil");
+        info.ram = firstInt(dev, "ram", "memUtil");
+    }
+
+    void populateDeviceInfo(JsonObject dev, SwitchInfo& info)
+    {
+        info.online = (jsonInt(dev, "status") == 1);
+        info.name = jsonString(dev, "name");
+        info.model = jsonString(dev, "model");
+        info.ip = firstString(dev, "ip", "ipAddress");
+        info.uptime = jsonString(dev, "uptime");
+        info.firmware = firstString(dev, "firmware", "firmwareVersion");
+        info.cpu = firstInt(dev, "cpu", "cpuUtil");
+        info.ram = firstInt(dev, "ram", "memUtil");
+    }
+
+    void populateDeviceInfo(JsonObject dev, APInfo& info)
+    {
+        info.online = (jsonInt(dev, "status") == 1);
+        info.name = jsonString(dev, "name");
+        info.model = jsonString(dev, "model");
+        info.ip = firstString(dev, "ip", "ipAddress");
+        info.uptime = jsonString(dev, "uptime");
+        info.firmware = firstString(dev, "firmware", "firmwareVersion");
+        info.cpu = firstInt(dev, "cpu", "cpuUtil");
+        info.ram = firstInt(dev, "ram", "memUtil");
+        info.clients = firstInt(dev, "clients", "clientNum");
+    }
+}
+
 bool OmadaApiClass::begin()
 {
     Serial.println();
@@ -17,6 +81,26 @@ bool OmadaApiClass::begin()
     siteLoaded = false;
     devicesLoaded = false;
     clientsLoaded = false;
+
+    accessToken = "";
+    siteId = "";
+
+    gateways = 0;
+    switches = 0;
+    apsOnline = 0;
+    apsTotal = 0;
+
+    clientsTotal = 0;
+    clientsWireless = 0;
+    clientsWired = 0;
+    clientsGuests = 0;
+
+    gatewayInfo = GatewayInfo();
+    switchInfo = SwitchInfo();
+    for (int i = 0; i < 8; i++) {
+        apList[i] = APInfo();
+    }
+    clientStats = ClientStats();
 
     if (!login()) return false;
     authenticated = true;
@@ -148,6 +232,12 @@ bool OmadaApiClass::loadDevices()
     apsOnline = 0;
     apsTotal = 0;
 
+    gatewayInfo = GatewayInfo();
+    switchInfo = SwitchInfo();
+    for (int i = 0; i < 8; i++) {
+        apList[i] = APInfo();
+    }
+
     JsonArray devices = json["result"]["data"].as<JsonArray>();
 
     for (JsonObject dev : devices) {
@@ -155,10 +245,19 @@ bool OmadaApiClass::loadDevices()
         int status = dev["status"] | 0;
 
         if (strcmp(type, "gateway") == 0) {
+            if (gateways == 0) {
+                populateDeviceInfo(dev, gatewayInfo);
+            }
             gateways++;
         } else if (strcmp(type, "switch") == 0) {
+            if (switches == 0) {
+                populateDeviceInfo(dev, switchInfo);
+            }
             switches++;
         } else if (strcmp(type, "ap") == 0) {
+            if (apsTotal < 8) {
+                populateDeviceInfo(dev, apList[apsTotal]);
+            }
             apsTotal++;
             if (status == 1) apsOnline++;
         }
@@ -207,10 +306,22 @@ bool OmadaApiClass::loadClients()
 
     if ((json["errorCode"] | -1) != 0) return false;
 
-    clientsTotal = json["result"]["clientStat"]["total"] | 0;
-    clientsWireless = json["result"]["clientStat"]["wireless"] | 0;
-    clientsWired = json["result"]["clientStat"]["wired"] | 0;
-    clientsGuests = json["result"]["clientStat"]["numGuest"] | 0;
+    clientStats = ClientStats();
+
+    JsonObject stats = json["result"]["clientStat"].as<JsonObject>();
+    clientStats.total = stats["total"] | 0;
+    clientStats.wireless = stats["wireless"] | 0;
+    clientStats.wired = stats["wired"] | 0;
+    clientStats.guests = stats["numGuest"] | 0;
+    clientStats.offline = stats["offline"] | 0;
+    clientStats.band24 = stats["wireless2g"] | 0;
+    clientStats.band5 = stats["wireless5g"] | 0;
+    clientStats.band6 = stats["wireless6g"] | 0;
+
+    clientsTotal = clientStats.total;
+    clientsWireless = clientStats.wireless;
+    clientsWired = clientStats.wired;
+    clientsGuests = clientStats.guests;
 
     Serial.print("Clients: ");
     Serial.println(clientsTotal);
@@ -240,3 +351,15 @@ int OmadaApiClass::clientTotal() const { return clientsTotal; }
 int OmadaApiClass::clientWireless() const { return clientsWireless; }
 int OmadaApiClass::clientWired() const { return clientsWired; }
 int OmadaApiClass::clientGuests() const { return clientsGuests; }
+
+const GatewayInfo& OmadaApiClass::gateway() const { return gatewayInfo; }
+const SwitchInfo& OmadaApiClass::networkSwitch() const { return switchInfo; }
+
+const APInfo& OmadaApiClass::ap(int index) const
+{
+    static const APInfo emptyAp;
+    if (index < 0 || index >= 8) return emptyAp;
+    return apList[index];
+}
+
+const ClientStats& OmadaApiClass::clients() const { return clientStats; }
