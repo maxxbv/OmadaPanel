@@ -321,4 +321,4 @@
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiUdp.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/Udp.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/cbuf.h \
- src/omada/OmadaApi.h
+ src/omada/OmadaApi.h src/omada/OmadaModels.h
