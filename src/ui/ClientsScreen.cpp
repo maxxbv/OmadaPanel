@@ -26,5 +26,5 @@ void ClientsScreen_draw()
     Display.textRow(152, "Wired", wired);
     Display.textRow(182, "Guests", guests);
 
-    Display.footer("CLIENTS", 2, 5);
+    Display.footer("CLIENTS", 3, 6);
 }
