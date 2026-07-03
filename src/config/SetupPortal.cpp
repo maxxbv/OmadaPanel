@@ -10,6 +10,7 @@ SetupPortalClass SetupPortal;
 namespace
 {
     const char* SETUP_SSID = "OmadaPanel-Setup";
+    const char* SETUP_PASSWORD = "OmadaPanel2026";
     const IPAddress SETUP_IP(192, 168, 4, 1);
     const IPAddress SETUP_GATEWAY(192, 168, 4, 1);
     const IPAddress SETUP_SUBNET(255, 255, 255, 0);
@@ -55,9 +56,15 @@ void SetupPortalClass::begin()
 {
     if (running) return;
 
+    if (ConfigManager.isConfigured()) {
+        WiFi.softAPdisconnect(true);
+        Serial.println("Config found, setup portal disabled");
+        return;
+    }
+
     WiFi.mode(WIFI_AP);
     WiFi.softAPConfig(SETUP_IP, SETUP_GATEWAY, SETUP_SUBNET);
-    WiFi.softAP(SETUP_SSID);
+    WiFi.softAP(SETUP_SSID, SETUP_PASSWORD);
 
     server.on("/", HTTP_GET, [this]() { handleRoot(); });
     server.on("/save", HTTP_POST, [this]() { handleSave(); });
@@ -66,6 +73,7 @@ void SetupPortalClass::begin()
     running = true;
 
     Serial.println("Setup portal started");
+    Serial.println("Setup portal secured");
     Serial.print("SSID: ");
     Serial.println(SETUP_SSID);
     Serial.print("IP: ");

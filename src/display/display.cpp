@@ -109,6 +109,55 @@ void DisplayClass::centerTitle(const char* title) {
     lcd.print(title);
 }
 
+void DisplayClass::centerText(int y, const char* text, uint8_t size, uint16_t color) {
+    lcd.setTextSize(size);
+    lcd.setTextColor(color, Theme::Background);
+
+    int textWidth = strlen(text) * 6 * size;
+    int x = (320 - textWidth) / 2;
+    if (x < 0) x = 0;
+
+    lcd.setCursor(x, y);
+    lcd.print(text);
+}
+
+void DisplayClass::centerTextInRect(int x, int w, int y, const char* text, uint8_t size, uint16_t color) {
+    lcd.setTextSize(size);
+    lcd.setTextColor(color, Theme::Background);
+
+    int textWidth = strlen(text) * 6 * size;
+    int textX = x + ((w - textWidth) / 2);
+    if (textX < x) textX = x;
+
+    lcd.setCursor(textX, y);
+    lcd.print(text);
+}
+
+void DisplayClass::rect(int x, int y, int w, int h, uint16_t color) {
+    lcd.drawRect(x, y, w, h, color);
+}
+
+void DisplayClass::fillRect(int x, int y, int w, int h, uint16_t color) {
+    lcd.fillRect(x, y, w, h, color);
+}
+
+void DisplayClass::setupFooter(const char* left, const char* right) {
+    lcd.drawFastHLine(14, 222, 292, Theme::Divider);
+
+    lcd.setTextSize(1);
+    lcd.setTextColor(Theme::SubText, Theme::Background);
+
+    lcd.setCursor(18, 229);
+    lcd.print(left);
+
+    int rightWidth = strlen(right) * 6;
+    int x = 302 - rightWidth;
+    if (x < 18) x = 18;
+
+    lcd.setCursor(x, 229);
+    lcd.print(right);
+}
+
 void DisplayClass::textRow(int y, const char* label, const char* value) {
     lcd.setTextSize(2);
 

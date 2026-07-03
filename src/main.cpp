@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <WiFi.h>
 
 #include "display/display.h"
 #include "core/ScreenManager.h"
@@ -6,6 +7,7 @@
 #include "config/SetupPortal.h"
 #include "network/NetworkMonitor.h"
 #include "omada/OmadaApi.h"
+#include "ui/SetupScreen.h"
 
 void setup()
 {
@@ -25,10 +27,12 @@ void setup()
     {
         Serial.println("No saved config. Starting setup portal.");
         SetupPortal.begin();
-        ScreenManager.begin();
+        SetupScreen_draw();
         return;
     }
 
+    Serial.println("Config found, setup portal disabled");
+    WiFi.softAPdisconnect(true);
     NetworkMonitor.begin();
 
     ScreenManager.begin();
@@ -57,6 +61,12 @@ void setup()
 void loop()
 {
     SetupPortal.update();
+
+    if (SetupPortal.isRunning())
+    {
+        delay(20);
+        return;
+    }
 
     if (ConfigManager.isConfigured())
     {
