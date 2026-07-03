@@ -6,6 +6,7 @@
 class OmadaApiClass {
 public:
     bool begin();
+    void update();
 
     bool isAuthenticated() const;
     bool hasSite() const;
@@ -34,6 +35,8 @@ private:
     bool loadSite();
     bool loadDevices();
     bool loadClients();
+    bool refreshData();
+    bool loginAndLoadAll();
 
     String accessToken;
     String siteId;
@@ -42,6 +45,9 @@ private:
     bool siteLoaded = false;
     bool devicesLoaded = false;
     bool clientsLoaded = false;
+    bool tokenInvalid = false;
+
+    unsigned long lastRefreshMs = 0;
 
     int gateways = 0;
     int switches = 0;

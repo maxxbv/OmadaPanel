@@ -10,6 +10,8 @@ OmadaApiClass OmadaApi;
 
 namespace
 {
+    const unsigned long OMADA_REFRESH_INTERVAL_MS = 120000UL;
+
     String jsonString(JsonObject obj, const char* key)
     {
         if (obj[key].isNull()) return "";
@@ -70,6 +72,27 @@ namespace
         info.ram = firstInt(dev, "ram", "memUtil");
         info.clients = firstInt(dev, "clients", "clientNum");
     }
+
+    bool isAuthHttpCode(int httpCode)
+    {
+        return httpCode == 401 || httpCode == 403;
+    }
+
+    bool isAuthApiError(JsonDocument& json)
+    {
+        int errorCode = json["errorCode"] | 0;
+        if (errorCode == 401 || errorCode == 403) return true;
+
+        String message = json["msg"] | "";
+        if (message.length() == 0) message = json["message"] | "";
+        if (message.length() == 0) message = json["errorMsg"] | "";
+
+        message.toLowerCase();
+        return message.indexOf("token") >= 0 ||
+               message.indexOf("auth") >= 0 ||
+               message.indexOf("login") >= 0 ||
+               message.indexOf("expired") >= 0;
+    }
 }
 
 bool OmadaApiClass::begin()
@@ -81,6 +104,8 @@ bool OmadaApiClass::begin()
     siteLoaded = false;
     devicesLoaded = false;
     clientsLoaded = false;
+    tokenInvalid = false;
+    lastRefreshMs = 0;
 
     accessToken = "";
     siteId = "";
@@ -102,24 +127,40 @@ bool OmadaApiClass::begin()
     }
     clientStats = ClientStats();
 
-    if (!login()) return false;
-    authenticated = true;
-
-    if (!loadSite()) return false;
-    siteLoaded = true;
-
-    if (!loadDevices()) return false;
-    devicesLoaded = true;
-
-    if (!loadClients()) return false;
-    clientsLoaded = true;
+    if (!loginAndLoadAll()) return false;
 
     Serial.println("========== OMADA READY ==========");
     return true;
 }
 
+void OmadaApiClass::update()
+{
+    unsigned long now = millis();
+    if (lastRefreshMs != 0 && now - lastRefreshMs < OMADA_REFRESH_INTERVAL_MS) {
+        return;
+    }
+
+    lastRefreshMs = now;
+
+    if (!authenticated || !siteLoaded) {
+        loginAndLoadAll();
+        return;
+    }
+
+    if (refreshData()) {
+        return;
+    }
+
+    if (tokenInvalid) {
+        Serial.println("Omada token invalid, logging in again");
+        loginAndLoadAll();
+    }
+}
+
 bool OmadaApiClass::login()
 {
+    tokenInvalid = false;
+
     WiFiClientSecure client;
     client.setInsecure();
 
@@ -161,6 +202,8 @@ bool OmadaApiClass::login()
 
 bool OmadaApiClass::loadSite()
 {
+    tokenInvalid = false;
+
     WiFiClientSecure client;
     client.setInsecure();
 
@@ -181,12 +224,18 @@ bool OmadaApiClass::loadSite()
     Serial.print("Sites HTTP: ");
     Serial.println(httpCode);
 
-    if (httpCode != 200) return false;
+    if (httpCode != 200) {
+        tokenInvalid = isAuthHttpCode(httpCode);
+        return false;
+    }
 
     JsonDocument json;
     if (deserializeJson(json, response)) return false;
 
-    if ((json["errorCode"] | -1) != 0) return false;
+    if ((json["errorCode"] | -1) != 0) {
+        tokenInvalid = isAuthApiError(json);
+        return false;
+    }
 
     siteId = json["result"]["data"][0]["siteId"].as<String>();
 
@@ -198,6 +247,8 @@ bool OmadaApiClass::loadSite()
 
 bool OmadaApiClass::loadDevices()
 {
+    tokenInvalid = false;
+
     WiFiClientSecure client;
     client.setInsecure();
 
@@ -220,12 +271,18 @@ bool OmadaApiClass::loadDevices()
     Serial.print("Devices HTTP: ");
     Serial.println(httpCode);
 
-    if (httpCode != 200) return false;
+    if (httpCode != 200) {
+        tokenInvalid = isAuthHttpCode(httpCode);
+        return false;
+    }
 
     JsonDocument json;
     if (deserializeJson(json, response)) return false;
 
-    if ((json["errorCode"] | -1) != 0) return false;
+    if ((json["errorCode"] | -1) != 0) {
+        tokenInvalid = isAuthApiError(json);
+        return false;
+    }
 
     gateways = 0;
     switches = 0;
@@ -277,6 +334,8 @@ bool OmadaApiClass::loadDevices()
 
 bool OmadaApiClass::loadClients()
 {
+    tokenInvalid = false;
+
     WiFiClientSecure client;
     client.setInsecure();
 
@@ -299,12 +358,18 @@ bool OmadaApiClass::loadClients()
     Serial.print("Clients HTTP: ");
     Serial.println(httpCode);
 
-    if (httpCode != 200) return false;
+    if (httpCode != 200) {
+        tokenInvalid = isAuthHttpCode(httpCode);
+        return false;
+    }
 
     JsonDocument json;
     if (deserializeJson(json, response)) return false;
 
-    if ((json["errorCode"] | -1) != 0) return false;
+    if ((json["errorCode"] | -1) != 0) {
+        tokenInvalid = isAuthApiError(json);
+        return false;
+    }
 
     clientStats = ClientStats();
 
@@ -332,6 +397,43 @@ bool OmadaApiClass::loadClients()
     Serial.print("Guests: ");
     Serial.println(clientsGuests);
 
+    return true;
+}
+
+bool OmadaApiClass::refreshData()
+{
+    Serial.println("Refreshing Omada data");
+
+    if (!loadDevices()) return false;
+    devicesLoaded = true;
+
+    if (!loadClients()) return false;
+    clientsLoaded = true;
+
+    return true;
+}
+
+bool OmadaApiClass::loginAndLoadAll()
+{
+    authenticated = false;
+    siteLoaded = false;
+    devicesLoaded = false;
+    clientsLoaded = false;
+    tokenInvalid = false;
+
+    if (!login()) return false;
+    authenticated = true;
+
+    if (!loadSite()) return false;
+    siteLoaded = true;
+
+    if (!loadDevices()) return false;
+    devicesLoaded = true;
+
+    if (!loadClients()) return false;
+    clientsLoaded = true;
+
+    lastRefreshMs = millis();
     return true;
 }
 

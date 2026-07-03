@@ -45,6 +45,7 @@ void setup()
 void loop()
 {
     NetworkMonitor.update();
+    OmadaApi.update();
 
     ScreenManager.update();
 
