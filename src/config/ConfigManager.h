@@ -6,7 +6,7 @@ struct AppConfig
 {
     String wifiSsid;
     String wifiPassword;
-    String omadaBaseUrl;
+    String omadaControllerIp;
     String omadaId;
     String omadaClientId;
     String omadaClientSecret;
@@ -23,7 +23,7 @@ public:
 
     String wifiSsid() const;
     String wifiPassword() const;
-    String omadaBaseUrl() const;
+    String omadaControllerIp() const;
     String omadaId() const;
     String omadaClientId() const;
     String omadaClientSecret() const;

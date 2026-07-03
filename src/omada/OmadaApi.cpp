@@ -94,6 +94,14 @@ namespace
                message.indexOf("login") >= 0 ||
                message.indexOf("expired") >= 0;
     }
+
+    String buildOmadaBaseUrl()
+    {
+        String url = "https://";
+        url += ConfigManager.omadaControllerIp();
+        url += ":443";
+        return url;
+    }
 }
 
 bool OmadaApiClass::begin()
@@ -167,7 +175,7 @@ bool OmadaApiClass::login()
 
     HTTPClient https;
 
-    String url = ConfigManager.omadaBaseUrl();
+    String url = buildOmadaBaseUrl();
     url += "/openapi/authorize/token?grant_type=client_credentials";
 
     if (!https.begin(client, url)) return false;
@@ -211,7 +219,7 @@ bool OmadaApiClass::loadSite()
 
     HTTPClient https;
 
-    String url = ConfigManager.omadaBaseUrl();
+    String url = buildOmadaBaseUrl();
     url += "/openapi/v1/";
     url += ConfigManager.omadaId();
     url += "/sites?page=1&pageSize=20";
@@ -257,7 +265,7 @@ bool OmadaApiClass::loadDevices()
 
     HTTPClient https;
 
-    String url = ConfigManager.omadaBaseUrl();
+    String url = buildOmadaBaseUrl();
     url += "/openapi/v1/";
     url += ConfigManager.omadaId();
     url += "/sites/";
@@ -345,7 +353,7 @@ bool OmadaApiClass::loadClients()
 
     HTTPClient https;
 
-    String url = ConfigManager.omadaBaseUrl();
+    String url = buildOmadaBaseUrl();
     url += "/openapi/v1/";
     url += ConfigManager.omadaId();
     url += "/sites/";
