@@ -261,7 +261,9 @@
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_TT21xxx.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_XPT2046.hpp \
  .pio/libdeps/esp32_cyd/LovyanGFX/src/lgfx/v1/touch/Touch_RA8875.hpp \
- src/core/ScreenManager.h src/network/NetworkMonitor.h \
+ src/core/ScreenManager.h src/config/ConfigManager.h \
+ src/config/SetupPortal.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/libraries/WebServer/src/WebServer.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFi.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/IPv6Address.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiType.h \
@@ -321,4 +323,9 @@
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiUdp.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/Udp.h \
  C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/cores/esp32/cbuf.h \
- src/omada/OmadaApi.h src/omada/OmadaModels.h
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/libraries/WebServer/src/HTTP_Method.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/nghttp/port/include/http_parser.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/libraries/WebServer/src/Uri.h \
+ C:/Users/maxxb/.platformio/packages/framework-arduinoespressif32/libraries/WebServer/src/detail/RequestHandler.h \
+ src/network/NetworkMonitor.h src/omada/OmadaApi.h \
+ src/omada/OmadaModels.h

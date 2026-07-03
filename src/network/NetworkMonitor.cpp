@@ -1,11 +1,12 @@
 #include "NetworkMonitor.h"
 #include "../config.h"
+#include "../config/ConfigManager.h"
 
 NetworkMonitorClass NetworkMonitor;
 
 void NetworkMonitorClass::begin() {
     WiFi.mode(WIFI_STA);
-    WiFi.begin(WIFI_SSID, WIFI_PASS);
+    WiFi.begin(ConfigManager.wifiSsid().c_str(), ConfigManager.wifiPassword().c_str());
 }
 
 void NetworkMonitorClass::update() {

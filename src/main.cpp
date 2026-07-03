@@ -2,6 +2,8 @@
 
 #include "display/display.h"
 #include "core/ScreenManager.h"
+#include "config/ConfigManager.h"
+#include "config/SetupPortal.h"
 #include "network/NetworkMonitor.h"
 #include "omada/OmadaApi.h"
 
@@ -16,6 +18,16 @@ void setup()
     Serial.println("====================================");
 
     Display.begin();
+
+    bool configured = ConfigManager.begin();
+
+    if (!configured)
+    {
+        Serial.println("No saved config. Starting setup portal.");
+        SetupPortal.begin();
+        ScreenManager.begin();
+        return;
+    }
 
     NetworkMonitor.begin();
 
@@ -44,8 +56,13 @@ void setup()
 
 void loop()
 {
-    NetworkMonitor.update();
-    OmadaApi.update();
+    SetupPortal.update();
+
+    if (ConfigManager.isConfigured())
+    {
+        NetworkMonitor.update();
+        OmadaApi.update();
+    }
 
     ScreenManager.update();
 

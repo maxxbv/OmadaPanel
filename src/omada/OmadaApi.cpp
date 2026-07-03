@@ -4,6 +4,7 @@
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 
+#include "../config/ConfigManager.h"
 #include "../secrets.h"
 
 OmadaApiClass OmadaApi;
@@ -166,16 +167,17 @@ bool OmadaApiClass::login()
 
     HTTPClient https;
 
-    String url = "https://192.168.1.200:443/openapi/authorize/token?grant_type=client_credentials";
+    String url = ConfigManager.omadaBaseUrl();
+    url += "/openapi/authorize/token?grant_type=client_credentials";
 
     if (!https.begin(client, url)) return false;
 
     https.addHeader("Content-Type", "application/json");
 
     JsonDocument doc;
-    doc["omadacId"] = OMADA_ID;
-    doc["client_id"] = OMADA_CLIENT_ID;
-    doc["client_secret"] = OMADA_CLIENT_SECRET;
+    doc["omadacId"] = ConfigManager.omadaId();
+    doc["client_id"] = ConfigManager.omadaClientId();
+    doc["client_secret"] = ConfigManager.omadaClientSecret();
 
     String body;
     serializeJson(doc, body);
@@ -209,8 +211,9 @@ bool OmadaApiClass::loadSite()
 
     HTTPClient https;
 
-    String url = "https://192.168.1.200:443/openapi/v1/";
-    url += OMADA_ID;
+    String url = ConfigManager.omadaBaseUrl();
+    url += "/openapi/v1/";
+    url += ConfigManager.omadaId();
     url += "/sites?page=1&pageSize=20";
 
     if (!https.begin(client, url)) return false;
@@ -254,8 +257,9 @@ bool OmadaApiClass::loadDevices()
 
     HTTPClient https;
 
-    String url = "https://192.168.1.200:443/openapi/v1/";
-    url += OMADA_ID;
+    String url = ConfigManager.omadaBaseUrl();
+    url += "/openapi/v1/";
+    url += ConfigManager.omadaId();
     url += "/sites/";
     url += siteId;
     url += "/devices?page=1&pageSize=50";
@@ -341,8 +345,9 @@ bool OmadaApiClass::loadClients()
 
     HTTPClient https;
 
-    String url = "https://192.168.1.200:443/openapi/v1/";
-    url += OMADA_ID;
+    String url = ConfigManager.omadaBaseUrl();
+    url += "/openapi/v1/";
+    url += ConfigManager.omadaId();
     url += "/sites/";
     url += siteId;
     url += "/clients?page=1&pageSize=100";
