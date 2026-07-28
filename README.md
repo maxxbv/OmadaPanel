@@ -38,6 +38,12 @@ It is also a practical embedded-systems project that combines networking, API in
 | OTA firmware updates | Planned |
 | Host-side automated tests | Planned |
 
+## Hardware Preview
+
+<p align="center">
+  <img src="assets/Home.png" alt="OmadaPanel running on ESP32" width="700">
+</p>
+
 ## Screens
 
 The current firmware includes dedicated views for:
