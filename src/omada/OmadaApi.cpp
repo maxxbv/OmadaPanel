@@ -5,7 +5,6 @@
 #include <ArduinoJson.h>
 
 #include "../config/ConfigManager.h"
-#include "../secrets.h"
 
 OmadaApiClass OmadaApi;
 
@@ -102,6 +101,47 @@ namespace
         url += ":443";
         return url;
     }
+
+    String redactJsonStringValue(String content, const char* key)
+    {
+        String marker = "\"";
+        marker += key;
+        marker += "\"";
+
+        int searchFrom = 0;
+        while (true) {
+            int keyPosition = content.indexOf(marker, searchFrom);
+            if (keyPosition < 0) break;
+
+            int colon = content.indexOf(':', keyPosition + marker.length());
+            if (colon < 0) break;
+
+            int openingQuote = content.indexOf('\"', colon + 1);
+            if (openingQuote < 0) break;
+
+            int closingQuote = openingQuote + 1;
+            while (closingQuote < static_cast<int>(content.length())) {
+                if (content[closingQuote] == '\"' && content[closingQuote - 1] != '\\') break;
+                closingQuote++;
+            }
+            if (closingQuote >= static_cast<int>(content.length())) break;
+
+            content = content.substring(0, openingQuote + 1) +
+                      "[REDACTED]" +
+                      content.substring(closingQuote);
+            searchFrom = openingQuote + 11;
+        }
+
+        return content;
+    }
+
+    String safeAuthResponse(const String& response)
+    {
+        String safe = redactJsonStringValue(response, "accessToken");
+        safe = redactJsonStringValue(safe, "client_secret");
+        safe = redactJsonStringValue(safe, "clientSecret");
+        return safe;
+    }
 }
 
 bool OmadaApiClass::begin()
@@ -110,16 +150,19 @@ bool OmadaApiClass::begin()
     Serial.println("========== OMADA API ==========");
 
     authenticated = false;
+    apiOnline = false;
     siteLoaded = false;
     devicesLoaded = false;
     clientsLoaded = false;
     tokenInvalid = false;
+    dataChangedFlag = false;
     lastRefreshMs = 0;
 
     accessToken = "";
     siteId = "";
 
     gateways = 0;
+    switchesOnline = 0;
     switches = 0;
     apsOnline = 0;
     apsTotal = 0;
@@ -136,34 +179,55 @@ bool OmadaApiClass::begin()
     }
     clientStats = ClientStats();
 
-    if (!loginAndLoadAll()) return false;
+    if (!loginAndLoadAll()) {
+        markControllerOffline();
+        return false;
+    }
 
     Serial.println("========== OMADA READY ==========");
     return true;
 }
 
-void OmadaApiClass::update()
+bool OmadaApiClass::update()
 {
+    dataChangedFlag = false;
+
     unsigned long now = millis();
     if (lastRefreshMs != 0 && now - lastRefreshMs < OMADA_REFRESH_INTERVAL_MS) {
-        return;
+        return false;
     }
 
     lastRefreshMs = now;
 
+    Serial.println("Omada refresh started");
+    String before = dataSignature();
+    bool refreshOk = false;
+
     if (!authenticated || !siteLoaded) {
-        loginAndLoadAll();
-        return;
+        refreshOk = loginAndLoadAll();
+    } else {
+        refreshOk = refreshData();
     }
 
-    if (refreshData()) {
-        return;
-    }
-
-    if (tokenInvalid) {
+    if (!refreshOk && tokenInvalid) {
         Serial.println("Omada token invalid, logging in again");
-        loginAndLoadAll();
+        refreshOk = loginAndLoadAll();
     }
+
+    if (refreshOk) {
+        apiOnline = true;
+        Serial.println("Omada refresh OK");
+    } else {
+        markControllerOffline();
+        Serial.println("Omada refresh failed");
+    }
+
+    dataChangedFlag = (before != dataSignature());
+    if (dataChangedFlag) {
+        Serial.println("Omada data changed");
+    }
+
+    return dataChangedFlag;
 }
 
 bool OmadaApiClass::login()
@@ -175,10 +239,16 @@ bool OmadaApiClass::login()
 
     HTTPClient https;
 
-    String url = buildOmadaBaseUrl();
-    url += "/openapi/authorize/token?grant_type=client_credentials";
+    String baseUrl = buildOmadaBaseUrl();
+    String url = baseUrl + "/openapi/authorize/token?grant_type=client_credentials";
 
-    if (!https.begin(client, url)) return false;
+    Serial.print("Auth URL: ");
+    Serial.println(url);
+
+    if (!https.begin(client, url)) {
+        Serial.println("Login failed: unable to initialize HTTPS request");
+        return false;
+    }
 
     https.addHeader("Content-Type", "application/json");
 
@@ -197,17 +267,64 @@ bool OmadaApiClass::login()
     Serial.print("Auth HTTP: ");
     Serial.println(httpCode);
 
-    if (httpCode != 200) return false;
+    Serial.print("Auth response: ");
+    Serial.println(safeAuthResponse(response));
+
+    if (httpCode <= 0) {
+        Serial.print("Login failed: HTTPS POST transport error ");
+        Serial.println(httpCode);
+        return false;
+    }
 
     JsonDocument json;
-    if (deserializeJson(json, response)) return false;
+    DeserializationError parseError = deserializeJson(json, response);
+    if (parseError) {
+        Serial.print("Auth JSON parse error: ");
+        Serial.println(parseError.c_str());
+        Serial.println("Login failed: authentication response is not valid JSON");
+        return false;
+    }
 
-    if ((json["errorCode"] | -1) != 0) return false;
+    int errorCode = json["errorCode"] | -1;
+    String message = json["msg"] | "";
 
-    accessToken = json["result"]["accessToken"].as<String>();
+    Serial.print("Auth API errorCode: ");
+    Serial.println(errorCode);
+    Serial.print("Auth API msg: ");
+    Serial.println(message);
+
+    JsonVariant tokenValue = json["result"]["accessToken"];
+    bool tokenExists = !tokenValue.isNull();
+    String returnedToken = tokenExists ? tokenValue.as<String>() : String();
+
+    Serial.print("Auth accessToken exists: ");
+    Serial.println(tokenExists ? "yes" : "no");
+    Serial.print("Auth accessToken length: ");
+    Serial.println(returnedToken.length());
+
+    if (httpCode != 200) {
+        Serial.print("Login failed: unexpected HTTP status ");
+        Serial.println(httpCode);
+        return false;
+    }
+
+    if (errorCode != 0) {
+        Serial.print("Login failed: API error ");
+        Serial.print(errorCode);
+        Serial.print(" - ");
+        Serial.println(message);
+        return false;
+    }
+
+    if (!tokenExists || returnedToken.length() == 0) {
+        Serial.println("Login failed: result.accessToken is missing or empty");
+        return false;
+    }
+
+    accessToken = returnedToken;
 
     Serial.println("Login OK");
-    return accessToken.length() > 0;
+    return true;
 }
 
 bool OmadaApiClass::loadSite()
@@ -219,10 +336,13 @@ bool OmadaApiClass::loadSite()
 
     HTTPClient https;
 
-    String url = buildOmadaBaseUrl();
-    url += "/openapi/v1/";
+    String baseUrl = buildOmadaBaseUrl();
+    String url = baseUrl + "/openapi/v1/";
     url += ConfigManager.omadaId();
     url += "/sites?page=1&pageSize=20";
+
+    Serial.print("Sites URL: ");
+    Serial.println(url);
 
     if (!https.begin(client, url)) return false;
 
@@ -265,12 +385,15 @@ bool OmadaApiClass::loadDevices()
 
     HTTPClient https;
 
-    String url = buildOmadaBaseUrl();
-    url += "/openapi/v1/";
+    String baseUrl = buildOmadaBaseUrl();
+    String url = baseUrl + "/openapi/v1/";
     url += ConfigManager.omadaId();
     url += "/sites/";
     url += siteId;
     url += "/devices?page=1&pageSize=50";
+
+    Serial.print("Devices URL: ");
+    Serial.println(url);
 
     if (!https.begin(client, url)) return false;
 
@@ -297,6 +420,7 @@ bool OmadaApiClass::loadDevices()
     }
 
     gateways = 0;
+    switchesOnline = 0;
     switches = 0;
     apsOnline = 0;
     apsTotal = 0;
@@ -323,6 +447,7 @@ bool OmadaApiClass::loadDevices()
                 populateDeviceInfo(dev, switchInfo);
             }
             switches++;
+            if (status == 1) switchesOnline++;
         } else if (strcmp(type, "ap") == 0) {
             if (apsTotal < 8) {
                 populateDeviceInfo(dev, apList[apsTotal]);
@@ -335,6 +460,8 @@ bool OmadaApiClass::loadDevices()
     Serial.print("Gateways: ");
     Serial.println(gateways);
     Serial.print("Switches: ");
+    Serial.print(switchesOnline);
+    Serial.print("/");
     Serial.println(switches);
     Serial.print("APs: ");
     Serial.print(apsOnline);
@@ -353,12 +480,15 @@ bool OmadaApiClass::loadClients()
 
     HTTPClient https;
 
-    String url = buildOmadaBaseUrl();
-    url += "/openapi/v1/";
+    String baseUrl = buildOmadaBaseUrl();
+    String url = baseUrl + "/openapi/v1/";
     url += ConfigManager.omadaId();
     url += "/sites/";
     url += siteId;
     url += "/clients?page=1&pageSize=100";
+
+    Serial.print("Clients URL: ");
+    Serial.println(url);
 
     if (!https.begin(client, url)) return false;
 
@@ -415,8 +545,6 @@ bool OmadaApiClass::loadClients()
 
 bool OmadaApiClass::refreshData()
 {
-    Serial.println("Refreshing Omada data");
-
     if (!loadDevices()) return false;
     devicesLoaded = true;
 
@@ -429,6 +557,7 @@ bool OmadaApiClass::refreshData()
 bool OmadaApiClass::loginAndLoadAll()
 {
     authenticated = false;
+    apiOnline = false;
     siteLoaded = false;
     devicesLoaded = false;
     clientsLoaded = false;
@@ -447,17 +576,61 @@ bool OmadaApiClass::loginAndLoadAll()
     clientsLoaded = true;
 
     lastRefreshMs = millis();
+    apiOnline = true;
     return true;
 }
 
-bool OmadaApiClass::isAuthenticated() const { return authenticated; }
+void OmadaApiClass::markControllerOffline()
+{
+    apiOnline = false;
+    devicesLoaded = false;
+    clientsLoaded = false;
+}
+
+String OmadaApiClass::dataSignature() const
+{
+    String signature;
+    signature.reserve(512);
+
+    signature += apiOnline ? "1|" : "0|";
+    signature += authenticated ? "1|" : "0|";
+    signature += siteLoaded ? "1|" : "0|";
+    signature += devicesLoaded ? "1|" : "0|";
+    signature += clientsLoaded ? "1|" : "0|";
+    signature += String(gateways) + "|";
+    signature += String(switchesOnline) + "|";
+    signature += String(switches) + "|";
+    signature += String(apsOnline) + "|";
+    signature += String(apsTotal) + "|";
+    signature += gatewayInfo.online ? "1|" : "0|";
+    signature += gatewayInfo.name + "|";
+    signature += switchInfo.online ? "1|" : "0|";
+    signature += switchInfo.name + "|";
+
+    for (int i = 0; i < 8; i++) {
+        signature += apList[i].online ? "1|" : "0|";
+        signature += apList[i].name + "|";
+        signature += String(apList[i].clients) + "|";
+    }
+
+    signature += String(clientStats.total) + "|";
+    signature += String(clientStats.wireless) + "|";
+    signature += String(clientStats.wired) + "|";
+    signature += String(clientStats.guests) + "|";
+
+    return signature;
+}
+
+bool OmadaApiClass::isAuthenticated() const { return authenticated && apiOnline; }
 bool OmadaApiClass::hasSite() const { return siteLoaded; }
 bool OmadaApiClass::hasDevices() const { return devicesLoaded; }
 bool OmadaApiClass::hasClients() const { return clientsLoaded; }
+bool OmadaApiClass::dataChanged() const { return dataChangedFlag; }
 
 String OmadaApiClass::getSiteId() const { return siteId; }
 
 int OmadaApiClass::gatewayCount() const { return gateways; }
+int OmadaApiClass::switchOnlineCount() const { return switchesOnline; }
 int OmadaApiClass::switchCount() const { return switches; }
 int OmadaApiClass::apOnlineCount() const { return apsOnline; }
 int OmadaApiClass::apTotalCount() const { return apsTotal; }

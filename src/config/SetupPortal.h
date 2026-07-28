@@ -13,14 +13,6 @@ public:
     bool isRunning() const;
 
 private:
-    struct WifiNetworkOption
-    {
-        String ssid;
-        int32_t rssi = 0;
-    };
-
-    static const int MAX_WIFI_NETWORKS = 20;
-
     void scanNetworks();
     void handleRoot();
     void handleSave();
@@ -28,7 +20,14 @@ private:
 
     WebServer server;
     bool running = false;
-    WifiNetworkOption networks[MAX_WIFI_NETWORKS];
+
+    struct WifiNetwork
+    {
+        String ssid;
+        int32_t rssi = 0;
+    };
+
+    WifiNetwork networks[20];
     int networkCount = 0;
 };
 

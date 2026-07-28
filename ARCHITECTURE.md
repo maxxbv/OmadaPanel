@@ -1,220 +1,78 @@
-\# OmadaPanel Architecture
+# Architecture
 
+OmadaPanel is a modular ESP32 firmware project. Its boundaries keep hardware drawing, network state, Omada controller communication, configuration, and screen rendering separate without introducing a heavyweight application framework.
 
+## Runtime Flow
 
-\## Goal
+1. `setup()` initializes serial output, checks the recovery button, and initializes the display.
+2. `ConfigManager` loads settings from ESP32 Preferences/NVS.
+3. If required settings are absent, `SetupPortal` starts and `SetupScreen` displays access instructions.
+4. If settings exist, the setup access point is disabled and `NetworkMonitor` connects to Wi-Fi.
+5. `OmadaApi` authenticates, selects the controller site, and caches device and client data.
+6. `ScreenManager` dispatches drawing and touch events for the active dashboard screen.
+7. The main loop refreshes networking, Omada data, the active screen, and touch handling.
 
+## Components
 
+### Entry Point
 
-OmadaPanel is a lightweight network monitor for TP-Link Omada environments, running on an ESP32 CYD display.
+`src/main.cpp` coordinates startup and the main event loop. It does not contain screen drawing or controller request logic.
 
+### Configuration
 
+`src/config/ConfigManager.*` reads, validates, migrates, and persists settings. NVS is the normal configuration source. An ignored `src/secrets.h` file can provide a local development fallback; the tracked `src/secrets.h.example` contains placeholders only.
 
-The device works as a dedicated status panel. It uses page-based navigation, where each touch advances to the next screen.
+`src/config/SetupPortal.*` owns setup-mode Wi-Fi scanning, the configuration form, validation, persistence, and reboot.
 
+### Networking
 
+`src/network/NetworkMonitor.*` owns Wi-Fi connection state and lightweight TCP reachability checks for the active gateway, internet endpoint, and configured controller.
 
-\## Hardware
+### Omada OpenAPI
 
+`src/omada/OmadaApi.*` owns HTTPS requests, OAuth token handling, site discovery, periodic refresh, response parsing, and cached API state. `src/omada/OmadaModels.h` defines the data transferred to UI screens.
 
+### Display and UI
 
-\- ESP32 CYD / ESP32-2432S028
+`src/display/display.*` encapsulates LovyanGFX configuration, touch input, and reusable drawing primitives. `src/display/Theme.h` centralizes the color palette.
 
-\- ST7789 320x240 display
+`src/ui/` contains screen-specific drawing functions. `src/core/ScreenManager.*` owns the active screen, navigation order, periodic redraw, and About-screen touch handling.
 
-\- XPT2046 resistive touch
+## Data Flow
 
-\- Wi-Fi 2.4 GHz
+```text
+Preferences/NVS or local fallback
+              |
+        ConfigManager
+          /       \
+ SetupPortal   NetworkMonitor
+                    |
+                 OmadaApi
+                    |
+              ScreenManager
+                    |
+             Display + screens
+```
 
-\- PlatformIO
+## Design Constraints
 
-\- LovyanGFX
+- The target is a resource-constrained ESP32 with a 320 × 240 display.
+- Drawing remains synchronous and screen-oriented.
+- The setup portal runs only when required configuration is missing.
+- Omada API details remain outside UI modules.
+- LovyanGFX remains encapsulated by the display module.
+- Public files and diagnostic output must not disclose credentials or access tokens.
 
+## Security Boundaries
 
+- OAuth credentials and Wi-Fi credentials are sensitive even when stored locally.
+- `src/secrets.h` must never be committed.
+- The setup access point is intended only for initial provisioning and is disabled in normal mode.
+- The firmware redacts secret fields from authentication response logging.
+- Published screenshots and logs must be sanitized for IP addresses, MAC addresses, SSIDs, controller IDs, and tokens.
 
-\## Navigation Model
+## Current Limitations
 
-
-
-The display does not scroll.
-
-
-
-Navigation is cyclic:
-
-
-
-Home -> Network -> System -> About -> Home
-
-
-
-Any touch advances to the next screen.
-
-
-
-\## Project Layers
-
-
-
-main.cpp
-
-\- Starts the application.
-
-\- Initializes Display.
-
-\- Initializes ScreenManager.
-
-\- Handles touch events.
-
-\- Does not draw UI directly.
-
-
-
-Display
-
-\- Owns LovyanGFX.
-
-\- Initializes the screen and touch.
-
-\- Provides drawing helpers:
-
-&#x20; - clear()
-
-&#x20; - header()
-
-&#x20; - footer()
-
-&#x20; - statusRow()
-
-&#x20; - textRow()
-
-&#x20; - touched()
-
-
-
-ScreenManager
-
-\- Tracks the current screen.
-
-\- Switches to the next screen.
-
-\- Calls the correct screen draw function.
-
-
-
-UI Screens
-
-\- HomeScreen
-
-\- NetworkScreen
-
-\- SystemScreen
-
-\- AboutScreen
-
-
-
-Each screen only draws its own content using Display helpers.
-
-
-
-Network
-
-\- Handles Wi-Fi connection.
-
-\- Provides IP, RSSI, MAC and connectivity status.
-
-
-
-Controller
-
-\- Handles OC200 connectivity.
-
-\- Later will handle Omada API integration.
-
-
-
-\## Design Principles
-
-
-
-\- No scrolling.
-
-\- One touch = next screen.
-
-\- Keep main.cpp small.
-
-\- Keep hardware code inside Display.
-
-\- Keep network logic outside UI.
-
-\- Keep UI screens simple.
-
-\- Prefer readable code over clever code.
-
-\- Do not expose LovyanGFX outside the Display module.
-
-
-
-\## Planned Versions
-
-
-
-\### v0.1.0
-
-\- Display boot screen
-
-\- Modular project structure
-
-\- Git repository initialized
-
-
-
-\### v0.2.0
-
-\- ScreenManager
-
-\- Home, Network, System and About screens
-
-\- Cyclic touch navigation
-
-
-
-\### v0.3.0
-
-\- Wi-Fi status
-
-\- IP address
-
-\- RSSI
-
-\- Gateway check
-
-\- Internet check
-
-\- OC200 TCP check
-
-
-
-\### v0.4.0
-
-\- Web configuration page
-
-\- Controller IP configuration
-
-\- Brightness configuration
-
-
-
-\### v1.0.0
-
-\- Omada API integration
-
-\- Clients
-
-\- APs
-
-\- WAN status
-
-\- OTA updates
-
+- There is no automated unit-test harness for hardware-independent parsing and state transitions.
+- Controller TLS currently relies on the firmware's existing connection implementation; certificate-validation hardening should be handled in a future behavior-changing release.
+- UI functions and global service instances limit dependency injection and host-side testing.

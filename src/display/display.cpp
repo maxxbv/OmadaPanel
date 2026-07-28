@@ -170,22 +170,28 @@ void DisplayClass::textRow(int y, const char* label, const char* value) {
     lcd.print(value);
 }
 
-void DisplayClass::statusRow(int y, const char* label, bool ok) {
+void DisplayClass::statusValueRow(int y, const char* label, const char* value, uint16_t color) {
     lcd.setTextSize(2);
 
-    lcd.setTextColor(Theme::Text);
+    lcd.setTextColor(Theme::Text, Theme::Background);
     lcd.setCursor(24, y);
     lcd.print(label);
 
-    uint16_t dotColor = ok ? Theme::Success : Theme::Error;
+    if (value != nullptr && value[0] != '\0') {
+        lcd.setTextColor(Theme::Text, Theme::Background);
+        lcd.setCursor(145, y);
+        lcd.print(value);
+    }
 
-    lcd.fillCircle(285, y + 8, 7, dotColor);
+    lcd.fillCircle(285, y + 8, 7, color);
     lcd.drawCircle(285, y + 8, 8, Theme::SubText);
 }
 
-bool DisplayClass::touched() {
-    uint16_t x, y;
+void DisplayClass::statusRow(int y, const char* label, bool ok) {
+    statusValueRow(y, label, "", ok ? Theme::Success : Theme::Error);
+}
 
+bool DisplayClass::touchPoint(uint16_t& x, uint16_t& y) {
     if (!lcd.getTouch(&x, &y)) {
         return false;
     }
@@ -198,6 +204,11 @@ bool DisplayClass::touched() {
 
     lastTouchMs = now;
     return true;
+}
+
+bool DisplayClass::touched() {
+    uint16_t x, y;
+    return touchPoint(x, y);
 }
 
 DisplayClass Display;

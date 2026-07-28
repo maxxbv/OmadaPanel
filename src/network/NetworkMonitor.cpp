@@ -20,7 +20,8 @@ void NetworkMonitorClass::update() {
         return;
     }
 
-    _gatewayOnline = checkTcp("192.168.30.1", 80);
+    const String gatewayAddress = WiFi.gatewayIP().toString();
+    _gatewayOnline = checkTcp(gatewayAddress.c_str(), 80);
     _internetOnline = checkTcp("1.1.1.1", 80);
     _controllerOnline = checkTcp(OMADA_CONTROLLER_IP, OMADA_CONTROLLER_PORT);
 }

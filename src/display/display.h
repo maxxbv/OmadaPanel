@@ -19,10 +19,11 @@ public:
     void setupFooter(const char* left, const char* right);
 
     void textRow(int y, const char* label, const char* value);
+    void statusValueRow(int y, const char* label, const char* value, uint16_t color);
 
-    // NOVO
     void statusRow(int y, const char* label, bool ok);
 
+    bool touchPoint(uint16_t& x, uint16_t& y);
     bool touched();
 
 private:

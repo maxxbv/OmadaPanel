@@ -18,6 +18,7 @@ public:
     bool begin();
     bool isConfigured() const;
     bool save(const AppConfig& nextConfig);
+    bool clear();
 
     const AppConfig& config() const;
 

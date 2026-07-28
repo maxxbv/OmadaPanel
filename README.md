@@ -1,90 +1,194 @@
-# OmadaPanel
+<p align="center">
+  <img src="assets/banner.svg" alt="OmadaPanel — ESP32 network dashboard" width="100%">
+</p>
 
-OmadaPanel is a compact ESP32 dashboard for TP-Link Omada environments. It runs on an ESP32 Cheap Yellow Display and shows controller-backed network status using the TP-Link Omada OpenAPI.
+<p align="center">
+  <a href="https://platformio.org/"><img alt="PlatformIO" src="https://img.shields.io/badge/PlatformIO-ready-f5822a"></a>
+  <a href="https://www.espressif.com/en/products/socs/esp32"><img alt="ESP32" src="https://img.shields.io/badge/ESP32-supported-e7352c"></a>
+  <a href="https://www.arduino.cc/"><img alt="Arduino" src="https://img.shields.io/badge/Arduino-framework-00878f"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-yellow"></a>
+  <a href="https://github.com/maxxbv/OmadaPanel/actions/workflows/build.yml"><img alt="Build" src="https://github.com/maxxbv/OmadaPanel/actions/workflows/build.yml/badge.svg"></a>
+</p>
 
-The project is designed for a small always-on rack or desk display: quick health checks, client counts, touch navigation, and first-run configuration without hardcoding production credentials.
+<p align="center">
+  <strong>An always-on ESP32 touchscreen dashboard for TP-Link Omada environments.</strong>
+</p>
 
-> OmadaPanel is an independent community project and is not affiliated with, endorsed by, or sponsored by TP-Link.
+OmadaPanel turns an inexpensive ESP32 display into a dedicated network status console. It connects to an Omada Controller through OpenAPI, retrieves infrastructure and client data, and presents the information through a compact touch interface.
 
-## Hardware Required
+> OmadaPanel is an independent community project. It is not affiliated with, endorsed by, or sponsored by TP-Link.
 
-- ESP32 CYD / ESP32-2432S028
-- USB cable for flashing and power
-- TP-Link Omada controller with OpenAPI access enabled
-- PlatformIO-compatible development environment
+## Why OmadaPanel?
 
-## Features
+Network dashboards usually require a browser, phone, or workstation. OmadaPanel provides a small, always-visible display for a desk, rack, lab, or network operations space—without keeping a full computer running.
 
-- TP-Link Omada OpenAPI integration
-- OAuth authentication
-- Rack Health screen
-- Clients screen
-- Touch navigation
-- Setup Portal
-- Wi-Fi QR Code provisioning
-- NVS configuration storage
-- Optional local development fallback through `src/secrets.h`
+It is also a practical embedded-systems project that combines networking, API integration, secure provisioning, persistent configuration, touch input, and UI design on resource-constrained hardware.
+
+## Highlights
+
+| Capability | Status |
+|---|:---:|
+| Omada OpenAPI authentication | ✅ |
+| Gateway, switch, AP, and client views | ✅ |
+| Touch-based screen navigation | ✅ |
+| First-run Wi-Fi setup portal | ✅ |
+| Configuration storage in NVS | ✅ |
+| Recovery and configuration reset | ✅ |
+| Automated PlatformIO build | ✅ |
+| OTA firmware updates | Planned |
+| Host-side automated tests | Planned |
 
 ## Screens
 
-The current dashboard cycle includes rack health, home, clients, network, system, and about screens. The display layout is intentionally simple so it remains readable on a 320x240 landscape screen.
+The current firmware includes dedicated views for:
 
-## Installation With PlatformIO
+- Home overview
+- Network status
+- Connected clients
+- Performance
+- Rack health
+- System information
+- About and recovery controls
+- First-run setup
 
-1. Install [PlatformIO](https://platformio.org/).
-2. Clone this repository.
-3. Open the project folder in PlatformIO.
-4. Connect the ESP32 CYD / ESP32-2432S028 over USB.
-5. Build the firmware:
+Sanitized device photos and screen captures will be added under [`assets/screenshots`](assets/screenshots/README.md). Never publish screenshots containing SSIDs, IP addresses, MAC addresses, controller IDs, tokens, or credentials.
 
-```bash
-platformio run
+## Architecture
+
+<p align="center">
+  <img src="assets/diagrams/architecture.svg" alt="OmadaPanel architecture diagram" width="92%">
+</p>
+
+The firmware separates configuration, networking, Omada controller access, display primitives, and individual screens. At startup, it loads configuration from ESP32 Preferences/NVS. Missing configuration activates the setup portal; otherwise, the device connects to Wi-Fi and starts the dashboard refresh cycle.
+
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for component boundaries, runtime flow, constraints, and security considerations.
+
+## Hardware
+
+- ESP32 CYD / ESP32-2432S028
+- ST7789 320 × 240 display
+- XPT2046 resistive touch controller
+- USB cable for power and flashing
+- 2.4 GHz Wi-Fi network
+- TP-Link Omada Controller with OpenAPI enabled
+
+## Software stack
+
+- C++
+- Arduino framework for ESP32
+- PlatformIO
+- LovyanGFX
+- ArduinoJson
+- QRCode by ricmoo
+- TP-Link Omada OpenAPI
+
+## Project structure
+
+```text
+OmadaPanel/
+├── .github/                 # CI, issue templates, and PR template
+├── assets/                  # Banner, diagrams, and screenshots
+├── docs/                    # Setup documentation
+├── src/
+│   ├── config/              # NVS configuration and setup portal
+│   ├── core/                # Screen lifecycle and navigation
+│   ├── display/             # Display driver, touch, and theme
+│   ├── network/             # Wi-Fi and reachability monitoring
+│   ├── omada/               # OpenAPI client and data models
+│   └── ui/                  # Dashboard screens
+├── ARCHITECTURE.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── ROADMAP.md
+├── SECURITY.md
+└── platformio.ini
 ```
 
-6. Upload the firmware:
+## Getting started
+
+### Requirements
+
+- Git
+- PlatformIO CLI or PlatformIO IDE
+- USB data cable
+- Omada Controller with OpenAPI enabled
+
+### Clone and build
 
 ```bash
-platformio run --target upload
+git clone https://github.com/maxxbv/OmadaPanel.git
+cd OmadaPanel
+pio run -e esp32_cyd
 ```
 
-7. Open the serial monitor if you want to watch setup and connection logs:
+### Upload
 
 ```bash
-platformio device monitor
+pio run -e esp32_cyd --target upload
 ```
 
-## First Setup
+### Serial monitor
 
-On first boot, OmadaPanel checks for saved configuration in ESP32 NVS storage.
+```bash
+pio device monitor
+```
 
-If configuration is missing, the device starts the protected setup access point named `OmadaPanel-Setup`. Connect to that network, open the setup portal address shown by the device, and enter only placeholder-style values like these:
+## Configuration
 
-- Wi-Fi network: `<wifi-ssid>`
-- Wi-Fi password: `<wifi-password>`
-- Controller IP or hostname: `<controller-host-or-ip>`
-- Omada ID: `<omada-id>`
-- Client ID: `<client-id>`
-- Client Secret: `<client-secret>`
+On first boot, connect to the `OmadaPanel-Setup` access point using the password displayed on the device. Open the portal address and provide:
 
-The controller field should contain only a host name or IP-style value. Do not include `http://`, `https://`, `/openapi`, or any path.
+- Wi-Fi SSID and password
+- Controller hostname or IP address
+- Omada ID
+- OAuth client ID
+- OAuth client secret
 
-After saving, the configuration is stored in NVS and the device reboots. On the next boot, the setup access point remains disabled and OmadaPanel connects using the saved Wi-Fi and Omada settings.
+The controller value must not include `http://`, `https://`, `/openapi`, a port, or another path. The device stores the configuration in ESP32 Preferences/NVS and disables the setup access point after reboot.
 
-## Development Fallback
+For local development only, copy the placeholder file:
 
-`src/secrets.h` is supported only as an optional local development fallback.
+```bash
+cp src/secrets.h.example src/secrets.h
+```
 
-Do not commit `src/secrets.h`.
+`src/secrets.h` is ignored by Git. Never add real values to examples, documentation, screenshots, issues, logs, or commits. Read [`docs/setup.md`](docs/setup.md) and [`SECURITY.md`](SECURITY.md) before publishing changes.
 
-Keep real Wi-Fi credentials, Omada IDs, OAuth client IDs, OAuth client secrets, tokens, and controller addresses out of Git history. Use placeholders in documentation, examples, screenshots, and issues.
+## Continuous integration
 
-## Documentation
+GitHub Actions compiles the default PlatformIO environment on pushes and pull requests. The workflow validates that the firmware builds; it does not deploy or upload firmware.
 
-- [Setup Guide](docs/setup.md)
-- [Architecture](docs/architecture.md)
-- [Roadmap](ROADMAP.md)
-- [Changelog](CHANGELOG.md)
+## Roadmap
+
+Planned work includes:
+
+- Sanitized hardware photos and screen captures
+- Automated tests for parsing and validation
+- Improved setup and controller error feedback
+- OTA firmware updates with an explicit security model
+- Additional device-specific dashboards
+- Stronger controller TLS certificate validation
+
+See [`ROADMAP.md`](ROADMAP.md) for the maintained roadmap.
+
+## Contributing
+
+Focused pull requests, bug reports, and documentation improvements are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before contributing.
+
+Do not attach unsanitized configuration, logs, screenshots, firmware binaries, or controller responses.
+
+## Security
+
+Security-sensitive reports should follow [`SECURITY.md`](SECURITY.md). Do not disclose credentials or exploitable details in public issues.
 
 ## License
 
-OmadaPanel is released under the MIT License. See [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).
+
+## Acknowledgements
+
+- [PlatformIO](https://platformio.org/)
+- [Espressif Arduino Core](https://github.com/espressif/arduino-esp32)
+- [LovyanGFX](https://github.com/lovyan03/LovyanGFX)
+- [ArduinoJson](https://arduinojson.org/)
+- [QRCode](https://github.com/ricmoo/QRCode)
+- TP-Link Omada OpenAPI

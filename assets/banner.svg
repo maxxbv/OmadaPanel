@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="420" viewBox="0 0 1400 420" role="img" aria-labelledby="title desc">
+  <title id="title">OmadaPanel banner</title>
+  <desc id="desc">ESP32 network dashboard for TP-Link Omada environments</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="1" stop-color="#102a43"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#21d4b4"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="420" rx="28" fill="url(#bg)"/>
+  <circle cx="1180" cy="92" r="220" fill="#38bdf8" opacity="0.07"/>
+  <circle cx="1280" cy="330" r="180" fill="#21d4b4" opacity="0.06"/>
+  <g transform="translate(90 78)">
+    <rect width="270" height="264" rx="28" fill="#0b1f33" stroke="#2f5874" stroke-width="3"/>
+    <rect x="24" y="24" width="222" height="164" rx="14" fill="#06111d" stroke="#38bdf8" stroke-width="3"/>
+    <path d="M54 143 L90 112 L124 126 L159 82 L213 104" fill="none" stroke="url(#accent)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="54" cy="143" r="7" fill="#21d4b4"/><circle cx="90" cy="112" r="7" fill="#21d4b4"/><circle cx="124" cy="126" r="7" fill="#38bdf8"/><circle cx="159" cy="82" r="7" fill="#38bdf8"/><circle cx="213" cy="104" r="7" fill="#21d4b4"/>
+    <rect x="88" y="211" width="94" height="13" rx="6" fill="#2f5874"/>
+    <circle cx="135" cy="241" r="8" fill="#21d4b4"/>
+  </g>
+  <g transform="translate(420 105)">
+    <text x="0" y="70" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="78" font-weight="750" fill="#f5fbff">OmadaPanel</text>
+    <rect x="0" y="92" width="590" height="7" rx="3.5" fill="url(#accent)"/>
+    <text x="0" y="150" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="31" fill="#b9d3e6">ESP32 network dashboard for Omada environments</text>
+    <text x="0" y="205" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="23" fill="#789bb5">Always-on monitoring • Touch interface • OpenAPI integration</text>
+  </g>
+</svg>

@@ -43,25 +43,19 @@ namespace
         html += "\" value=\"";
         html += htmlEscape(value);
         html += "\" placeholder=\"";
-        html += htmlEscape(placeholder);
+        html += placeholder;
         html += "\" required></label>";
         return html;
     }
 
-    String htmlWifiOption(const String& ssid, int32_t rssi, const String& selectedSsid)
+    bool invalidControllerHost(String value)
     {
-        String html = "<option value=\"";
-        html += htmlEscape(ssid);
-        html += "\"";
-        if (ssid == selectedSsid) {
-            html += " selected";
-        }
-        html += ">";
-        html += htmlEscape(ssid);
-        html += " (";
-        html += String(rssi);
-        html += " dBm)</option>";
-        return html;
+        value.trim();
+        return value.length() == 0 ||
+               value.indexOf("://") >= 0 ||
+               value.indexOf('/') >= 0 ||
+               value.indexOf('\\') >= 0 ||
+               value.indexOf(':') >= 0;
     }
 }
 
@@ -83,6 +77,7 @@ void SetupPortalClass::begin()
     WiFi.mode(WIFI_AP_STA);
     WiFi.softAPConfig(SETUP_IP, SETUP_GATEWAY, SETUP_SUBNET);
     WiFi.softAP(SETUP_SSID, SETUP_PASSWORD);
+
     scanNetworks();
 
     server.on("/", HTTP_GET, [this]() { handleRoot(); });
@@ -113,37 +108,35 @@ bool SetupPortalClass::isRunning() const
 
 void SetupPortalClass::scanNetworks()
 {
-    Serial.println("Scanning Wi-Fi networks");
-
     networkCount = 0;
-    int found = WiFi.scanNetworks();
 
-    for (int i = 0; i < found && networkCount < MAX_WIFI_NETWORKS; i++) {
+    int found = WiFi.scanNetworks();
+    if (found <= 0) {
+        WiFi.scanDelete();
+        return;
+    }
+
+    for (int i = 0; i < found && networkCount < 20; i++) {
         String ssid = WiFi.SSID(i);
         ssid.trim();
-
-        if (ssid.length() == 0) {
-            continue;
-        }
+        if (ssid.length() == 0) continue;
 
         bool duplicate = false;
-        for (int j = 0; j < networkCount; j++) {
-            if (networks[j].ssid == ssid) {
+        for (int existing = 0; existing < networkCount; existing++) {
+            if (networks[existing].ssid == ssid) {
                 duplicate = true;
-                if (WiFi.RSSI(i) > networks[j].rssi) {
-                    networks[j].rssi = WiFi.RSSI(i);
+                if (WiFi.RSSI(i) > networks[existing].rssi) {
+                    networks[existing].rssi = WiFi.RSSI(i);
                 }
                 break;
             }
         }
 
-        if (duplicate) {
-            continue;
+        if (!duplicate) {
+            networks[networkCount].ssid = ssid;
+            networks[networkCount].rssi = WiFi.RSSI(i);
+            networkCount++;
         }
-
-        networks[networkCount].ssid = ssid;
-        networks[networkCount].rssi = WiFi.RSSI(i);
-        networkCount++;
     }
 
     WiFi.scanDelete();
@@ -151,15 +144,12 @@ void SetupPortalClass::scanNetworks()
     for (int i = 0; i < networkCount - 1; i++) {
         for (int j = i + 1; j < networkCount; j++) {
             if (networks[j].rssi > networks[i].rssi) {
-                WifiNetworkOption tmp = networks[i];
+                WifiNetwork temp = networks[i];
                 networks[i] = networks[j];
-                networks[j] = tmp;
+                networks[j] = temp;
             }
         }
     }
-
-    Serial.print("Wi-Fi networks found: ");
-    Serial.println(networkCount);
 }
 
 void SetupPortalClass::handleRoot()
@@ -170,27 +160,35 @@ void SetupPortalClass::handleRoot()
     html.reserve(4200);
     html += "<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">";
     html += "<title>OmadaPanel Setup</title>";
-    html += "<style>body{font-family:Arial,sans-serif;margin:24px;max-width:560px}label{display:block;margin:14px 0;font-weight:600}input,select{box-sizing:border-box;width:100%;padding:10px;margin-top:6px}button,.button{display:inline-block;padding:12px 16px;margin-top:12px;background:#eee;border:1px solid #aaa;color:#111;text-decoration:none}p{line-height:1.4}</style>";
+    html += "<style>body{font-family:Arial,sans-serif;margin:24px;max-width:560px}label{display:block;margin:14px 0;font-weight:600}input,select{box-sizing:border-box;width:100%;padding:10px;margin-top:6px}button,.button{display:inline-block;padding:12px 16px;margin-top:12px;background:#111;color:#fff;text-decoration:none;border:0;border-radius:4px}p{line-height:1.4}</style>";
     html += "</head><body><h1>OmadaPanel Setup</h1><form method=\"post\" action=\"/save\">";
 
     html += "<label>Wi-Fi SSID";
-    if (networkCount == 0) {
-        html += "<p>No Wi-Fi networks found. Try refresh.</p>";
-    } else {
+    if (networkCount > 0) {
         html += "<select name=\"wifi_ssid\" required>";
         for (int i = 0; i < networkCount; i++) {
-            html += htmlWifiOption(networks[i].ssid, networks[i].rssi, config.wifiSsid);
+            html += "<option value=\"";
+            html += htmlEscape(networks[i].ssid);
+            html += "\"";
+            if (networks[i].ssid == config.wifiSsid) html += " selected";
+            html += ">";
+            html += htmlEscape(networks[i].ssid);
+            html += " (";
+            html += networks[i].rssi;
+            html += " dBm)</option>";
         }
         html += "</select>";
+    } else {
+        html += "<p>No Wi-Fi networks found. Try refresh.</p>";
     }
     html += "</label>";
-    html += "<a class=\"button\" href=\"/refresh\">Refresh networks</a>";
 
     html += htmlInput("Wi-Fi Password", "wifi_password", config.wifiPassword, "password");
-    html += htmlInput("Controller IP", "omada_controller_ip", config.omadaControllerIp, "text", "192.168.1.200");
+    html += htmlInput("Controller IP", "omada_controller_ip", config.omadaControllerIp, "text", "controller.local");
     html += htmlInput("Omada ID", "omada_id", config.omadaId);
     html += htmlInput("Omada Client ID", "omada_client_id", config.omadaClientId);
     html += htmlInput("Omada Client Secret", "omada_client_secret", config.omadaClientSecret, "password");
+    html += "<a class=\"button\" href=\"/refresh\">Refresh networks</a> ";
     html += "<button type=\"submit\">Save and reboot</button></form></body></html>";
 
     server.send(200, "text/html", html);
@@ -199,8 +197,8 @@ void SetupPortalClass::handleRoot()
 void SetupPortalClass::handleRefresh()
 {
     scanNetworks();
-    server.sendHeader("Location", "/", true);
-    server.send(302, "text/plain", "");
+    server.sendHeader("Location", "/");
+    server.send(303);
 }
 
 void SetupPortalClass::handleSave()
@@ -209,9 +207,15 @@ void SetupPortalClass::handleSave()
     nextConfig.wifiSsid = server.arg("wifi_ssid");
     nextConfig.wifiPassword = server.arg("wifi_password");
     nextConfig.omadaControllerIp = server.arg("omada_controller_ip");
+    nextConfig.omadaControllerIp.trim();
     nextConfig.omadaId = server.arg("omada_id");
     nextConfig.omadaClientId = server.arg("omada_client_id");
     nextConfig.omadaClientSecret = server.arg("omada_client_secret");
+
+    if (invalidControllerHost(nextConfig.omadaControllerIp)) {
+        server.send(400, "text/plain", "Controller IP must be a host or IP only. Do not include http://, https://, /openapi, or paths.");
+        return;
+    }
 
     if (!ConfigManager.save(nextConfig)) {
         server.send(400, "text/plain", "Missing required fields.");

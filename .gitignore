@@ -2,19 +2,31 @@
 .pio/
 .pioenvs/
 .piolibdeps/
+.cache/
 
 # IDE
 .vscode/
 .idea/
+*.code-workspace
 
 # Build outputs
 *.bin
 *.elf
 *.map
+*.hex
 
 # Local secrets
 src/secrets.h
+secrets.h
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
 
 # Temp/logs
 *.log
 *.tmp
+*.bak
+*.swp
+*~

@@ -12,5 +12,5 @@ void RackHealthScreen_draw()
     Display.statusRow(152, "AP.01",   OmadaApi.ap(0).online);
     Display.statusRow(182, "AP.02",   OmadaApi.ap(1).online);
 
-    Display.footer("RACK", 1, 6);
+    Display.footer("RACK", 1, 5);
 }

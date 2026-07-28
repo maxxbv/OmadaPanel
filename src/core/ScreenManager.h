@@ -9,7 +9,7 @@ public:
 
 private:
     int currentScreen = 0;
-    static const int totalScreens = 6;
+    static const int totalScreens = 5;
 };
 
 extern ScreenManagerClass ScreenManager;

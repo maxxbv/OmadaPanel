@@ -1,12 +1,35 @@
 #pragma once
 
-#define WIFI_SSID "WNPRD_Maxxbv"
-#define WIFI_PASS "IoT#Casa30!"
+#if __has_include("secrets.h")
+#include "secrets.h"
+#endif
 
-#define OMADA_CONTROLLER_IP "192.168.1.200"
+#ifndef WIFI_SSID
+#define WIFI_SSID ""
+#endif
+
+#ifndef WIFI_PASS
+#define WIFI_PASS ""
+#endif
+
+#ifndef OMADA_CONTROLLER_IP
+#define OMADA_CONTROLLER_IP ""
+#endif
+
+#ifndef OMADA_ID
+#define OMADA_ID ""
+#endif
+
+#ifndef OMADA_CLIENT_ID
+#define OMADA_CLIENT_ID ""
+#endif
+
+#ifndef OMADA_CLIENT_SECRET
+#define OMADA_CLIENT_SECRET ""
+#endif
+
 #define OMADA_CONTROLLER_PORT 443
-
-#define FW_VERSION "0.1.0"
+#define FW_VERSION "1.0.0"
 #define DEVICE_NAME "OmadaPanel"
 
 #define TFT_BL 21

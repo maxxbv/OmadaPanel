@@ -17,19 +17,19 @@ Clone the repository and open it in PlatformIO.
 Build the firmware:
 
 ```bash
-platformio run
+pio run
 ```
 
 Upload to the connected ESP32 board:
 
 ```bash
-platformio run --target upload
+pio run --target upload
 ```
 
 Optional serial monitor:
 
 ```bash
-platformio device monitor
+pio device monitor
 ```
 
 ## First Boot Setup Portal
@@ -68,7 +68,7 @@ The firmware builds the Omada OpenAPI base URL internally.
 
 ## Optional Development Fallback
 
-For local development only, the firmware can use `src/secrets.h` as a fallback when NVS configuration is unavailable.
+For local development only, copy `src/secrets.h.example` to `src/secrets.h`. The firmware can use it as a fallback when NVS configuration is unavailable.
 
 If you create this file, keep every value local and private. Never commit real credentials, tokens, Omada IDs, client IDs, client secrets, controller addresses, Wi-Fi names, or Wi-Fi passwords.
 
@@ -76,7 +76,7 @@ Use placeholders in examples and support requests:
 
 ```cpp
 #define WIFI_SSID "<wifi-ssid>"
-#define WIFI_PASSWORD "<wifi-password>"
+#define WIFI_PASS "<wifi-password>"
 #define OMADA_CONTROLLER_IP "<controller-host-or-ip>"
 #define OMADA_ID "<omada-id>"
 #define OMADA_CLIENT_ID "<client-id>"
@@ -85,7 +85,7 @@ Use placeholders in examples and support requests:
 
 ## Resetting Configuration
 
-If you need to return the device to setup mode, clear the saved ESP32 Preferences/NVS data with a local maintenance build or firmware reset flow. Avoid publishing private configuration values while troubleshooting.
+To return the device to setup mode, hold the ESP32 BOOT button for five seconds during startup or confirm the reset action on the About screen. Both flows clear saved configuration and restart the device. Avoid publishing private configuration values while troubleshooting.
 
 ## Troubleshooting
 
